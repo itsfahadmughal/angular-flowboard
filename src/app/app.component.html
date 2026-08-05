@@ -1,0 +1,53 @@
+<div class="shell">
+  <aside>
+    <div class="brand"><span>F</span> FlowBoard</div>
+    <nav><a class="active">Overview</a><a>Projects</a><a>My tasks</a><a>Team</a><a>Reports</a></nav>
+    <div class="profile">
+      <div class="avatar">TB</div>
+      <div><strong>Fahad Ali</strong><small>Product Engineer</small></div>
+    </div>
+  </aside>
+  <main>
+    <header>
+      <div>
+        <p class="eyebrow">Workspace / Portfolio</p>
+        <h1>Project command center</h1>
+        <p>Plan work, remove blockers, and keep delivery visible.</p>
+      </div><button>+ New task</button>
+    </header>
+    <section class="metrics">
+      <article><small>Active projects</small><strong>8</strong><span>+2 this month</span></article>
+      <article><small>Tasks completed</small><strong>{{ completed() }}</strong><span>{{ progress() }}% completion</span>
+      </article>
+      <article><small>Team velocity</small><strong>42</strong><span>+12% vs last sprint</span></article>
+      <article><small>At risk</small><strong>2</strong><span class="risk">Needs attention</span></article>
+    </section>
+    <section class="toolbar">
+      <div>
+        <h2>Sprint board</h2>
+        <p>Product launch · Week 4</p>
+      </div><input #search (input)="updateQuery(search.value)" placeholder="Search tasks or projects">
+    </section>
+    <section class="board">
+      @for (column of columns; track column) {
+      <div class="column">
+        <div class="column-title">
+          <h3>{{ column }}</h3><span>{{ tasksFor(column).length }}</span>
+        </div>
+        @for (task of tasksFor(column); track task.id) {
+        <article class="task">
+          <div class="task-top"><span class="priority" [class.high]="task.priority === 'High'">{{ task.priority
+              }}</span><span>•••</span></div>
+          <h4>{{ task.title }}</h4>
+          <p>{{ task.project }}</p>
+          <div class="task-bottom"><span class="avatar mini">{{ task.assignee }}</span>
+            <div><button class="icon" (click)="move(task,-1)" aria-label="Move left">←</button><button class="icon"
+                (click)="move(task,1)" aria-label="Move right">→</button></div>
+          </div>
+        </article>
+        } @empty { <div class="empty">No matching tasks</div> }
+      </div>
+      }
+    </section>
+  </main>
+</div>
