@@ -2,7 +2,7 @@
 
 A polished project-management dashboard built with Angular standalone components, Signals, strict TypeScript, responsive CSS, search, metrics, and an interactive Kanban workflow.
 
-![FlowBoard screenshot](./public/screenshots/dashboard.svg)
+![FlowBoard screenshot](./public/screenshots/dashboard.png)
 
 ## Highlights
 
