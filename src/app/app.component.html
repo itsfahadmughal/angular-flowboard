@@ -4,7 +4,7 @@
     <nav><a class="active">Overview</a><a>Projects</a><a>My tasks</a><a>Team</a><a>Reports</a></nav>
     <div class="profile">
       <div class="avatar">TB</div>
-      <div><strong>Fahad Ali</strong><small>Product Engineer</small></div>
+      <div><strong>Demo workspace</strong><small>Sample sprint</small></div>
     </div>
   </aside>
   <main>
@@ -12,8 +12,8 @@
       <div>
         <p class="eyebrow">Workspace / Portfolio</p>
         <h1>Project command center</h1>
-        <p>Plan work, remove blockers, and keep delivery visible.</p>
-      </div><button>+ New task</button>
+        <p>A sample sprint board. All tasks, people and metrics are fictional.</p>
+      </div>
     </header>
     <section class="metrics">
       <article><small>Active projects</small><strong>8</strong><span>+2 this month</span></article>
@@ -26,7 +26,19 @@
       <div>
         <h2>Sprint board</h2>
         <p>Product launch · Week 4</p>
-      </div><input #search (input)="updateQuery(search.value)" placeholder="Search tasks or projects">
+      </div>
+      <div class="filters">
+        <label for="project-filter">Project
+          <select id="project-filter" [ngModel]="project()" (ngModelChange)="project.set($event)">
+            <option value="">All projects</option>
+            @for (name of projects(); track name) { <option [value]="name">{{ name }}</option> }
+          </select>
+        </label>
+        <label for="task-search">Search tasks
+          <input id="task-search" [ngModel]="query()" (ngModelChange)="updateQuery($event)" placeholder="Title, project or assignee">
+        </label>
+        <button class="secondary" type="button" (click)="clearFilters()" [disabled]="!project() && !query()">Clear filters</button>
+      </div>
     </section>
     <section class="board">
       @for (column of columns; track column) {
@@ -38,7 +50,7 @@
         <article class="task">
           <div class="task-top"><span class="priority" [class.high]="task.priority === 'High'">{{ task.priority
               }}</span><span>•••</span></div>
-          <h4>{{ task.title }}</h4>
+          <h4><button type="button" class="task-title" (click)="openEditor(task, editor)">{{ task.title }}</button></h4>
           <p>{{ task.project }}</p>
           <div class="task-bottom"><span class="avatar mini">{{ task.assignee }}</span>
             <div><button class="icon" (click)="move(task,-1)" aria-label="Move left">←</button><button class="icon"
@@ -49,5 +61,34 @@
       </div>
       }
     </section>
+    <p class="sr-only" role="status">{{ announcement() }}</p>
+    <dialog #editor aria-labelledby="edit-heading" (close)="draft.set(null)">
+      @if (draft(); as taskDraft) {
+        <form (ngSubmit)="saveEditor(editor)">
+          <h2 id="edit-heading">Edit task</h2>
+          <p>Changes apply to this demo session only.</p>
+          <label for="editor-title">Task title
+            <input id="editor-title" name="title" [ngModel]="taskDraft.title"
+              (ngModelChange)="updateDraft({ title: $event })" required maxlength="100">
+          </label>
+          <label for="editor-status">Status
+            <select id="editor-status" name="status" [ngModel]="taskDraft.status"
+              (ngModelChange)="updateDraft({ status: $event })">
+              @for (column of columns; track column) { <option [value]="column">{{ column }}</option> }
+            </select>
+          </label>
+          <label for="editor-priority">Priority
+            <select id="editor-priority" name="priority" [ngModel]="taskDraft.priority"
+              (ngModelChange)="updateDraft({ priority: $event })">
+              <option>Low</option><option>Medium</option><option>High</option>
+            </select>
+          </label>
+          <div class="editor-actions">
+            <button type="button" class="secondary" (click)="editor.close()">Cancel</button>
+            <button type="submit" [disabled]="!taskDraft.title.trim()">Save task</button>
+          </div>
+        </form>
+      }
+    </dialog>
   </main>
 </div>

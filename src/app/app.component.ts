@@ -24,14 +24,42 @@ export class AppComponent {
     { id: 6, title: 'Launch responsive dashboard', project: 'FlowBoard', assignee: 'TB', status: 'Done', priority: 'High' }
   ]);
   readonly query = signal('');
+  readonly project = signal('');
+  readonly projects = computed(() => [...new Set(this.tasks().map(task => task.project))].sort());
+  readonly draft = signal<Pick<Task, 'id' | 'title' | 'status' | 'priority'> | null>(null);
+  readonly announcement = signal('');
   readonly filteredTasks = computed(() => {
     const q = this.query().trim().toLowerCase();
-    return q ? this.tasks().filter(t => `${t.title} ${t.project} ${t.assignee}`.toLowerCase().includes(q)) : this.tasks();
+    const project = this.project();
+    return this.tasks().filter(task =>
+      (!project || task.project === project) &&
+      (!q || `${task.title} ${task.project} ${task.assignee}`.toLowerCase().includes(q))
+    );
   });
   readonly completed = computed(() => this.tasks().filter(t => t.status === 'Done').length);
   readonly progress = computed(() => Math.round((this.completed() / this.tasks().length) * 100));
 
   updateQuery(value: string): void { this.query.set(value); }
+  clearFilters(): void { this.query.set(''); this.project.set(''); }
+
+  openEditor(task: Task, dialog: HTMLDialogElement): void {
+    this.announcement.set('');
+    this.draft.set({ id: task.id, title: task.title, status: task.status, priority: task.priority });
+    dialog.showModal();
+  }
+
+  updateDraft(changes: Partial<Pick<Task, 'title' | 'status' | 'priority'>>): void {
+    this.draft.update(draft => draft ? { ...draft, ...changes } : null);
+  }
+
+  saveEditor(dialog: HTMLDialogElement): void {
+    const draft = this.draft();
+    const title = draft?.title.trim();
+    if (!draft || !title) return;
+    this.tasks.update(tasks => tasks.map(task => task.id === draft.id ? { ...task, ...draft, title } : task));
+    dialog.close();
+    this.announcement.set(`Saved ${title}.`);
+  }
   tasksFor(status: Status): Task[] { return this.filteredTasks().filter(task => task.status === status); }
   move(task: Task, direction: -1 | 1): void {
     const index = this.columns.indexOf(task.status);
