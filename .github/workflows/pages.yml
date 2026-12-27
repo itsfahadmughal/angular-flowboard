@@ -22,6 +22,24 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build -- --base-href /angular-flowboard/
+      - run: npx playwright install --with-deps chromium
+      - name: Verify the compiled demo and capture screenshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/preview/angular-flowboard"
+          cp -a dist/angular-flowboard/browser/. "$RUNNER_TEMP/preview/angular-flowboard/"
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$RUNNER_TEMP/preview" &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 --max-time 3 --fail --silent --show-error \
+            "http://127.0.0.1:4174/angular-flowboard/" >/dev/null
+          node scripts/capture-demo.mjs "http://127.0.0.1:4174/angular-flowboard/" "dist/angular-flowboard/browser/screenshots"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-screenshots
+          path: dist/angular-flowboard/browser/screenshots/demo-*.png
+          if-no-files-found: error
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/angular-flowboard/browser
