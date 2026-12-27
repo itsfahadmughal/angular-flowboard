@@ -14,7 +14,9 @@
         <h1>Project command center</h1>
         <p>A sample sprint board. All tasks, people and metrics are fictional.</p>
       </div>
+      <button class="secondary reset-button" type="button" (click)="resetConfirm.showModal()">Reset demo</button>
     </header>
+    <p class="storage-notice" [class.warning]="storageStatus() === 'unavailable' || storageStatus() === 'recovered'" aria-live="polite">{{ storageMessage() }}</p>
     <section class="metrics">
       <article><small>Active projects</small><strong>8</strong><span>+2 this month</span></article>
       <article><small>Tasks completed</small><strong>{{ completed() }}</strong><span>{{ progress() }}% completion</span>
@@ -29,13 +31,13 @@
       </div>
       <div class="filters">
         <label for="project-filter">Project
-          <select id="project-filter" [ngModel]="project()" (ngModelChange)="project.set($event)">
+          <select id="project-filter" [ngModel]="project()" (ngModelChange)="updateProject($event)">
             <option value="">All projects</option>
             @for (name of projects(); track name) { <option [value]="name">{{ name }}</option> }
           </select>
         </label>
         <label for="task-search">Search tasks
-          <input id="task-search" [ngModel]="query()" (ngModelChange)="updateQuery($event)" placeholder="Title, project or assignee">
+          <input id="task-search" [ngModel]="query()" (ngModelChange)="updateQuery($event)" maxlength="200" placeholder="Title, project or assignee">
         </label>
         <button class="secondary" type="button" (click)="clearFilters()" [disabled]="!project() && !query()">Clear filters</button>
       </div>
@@ -53,8 +55,8 @@
           <h4><button type="button" class="task-title" (click)="openEditor(task, editor)">{{ task.title }}</button></h4>
           <p>{{ task.project }}</p>
           <div class="task-bottom"><span class="avatar mini">{{ task.assignee }}</span>
-            <div><button class="icon" (click)="move(task,-1)" aria-label="Move left">←</button><button class="icon"
-                (click)="move(task,1)" aria-label="Move right">→</button></div>
+            <div><button class="icon" (click)="move(task,-1)" [disabled]="column === columns[0]" aria-label="Move left">←</button><button class="icon"
+                (click)="move(task,1)" [disabled]="column === columns[columns.length - 1]" aria-label="Move right">→</button></div>
           </div>
         </article>
         } @empty { <div class="empty">No matching tasks</div> }
@@ -62,11 +64,21 @@
       }
     </section>
     <p class="sr-only" role="status">{{ announcement() }}</p>
+    <dialog #resetConfirm aria-labelledby="reset-heading">
+      <div class="reset-content">
+        <h2 id="reset-heading">Reset demo board?</h2>
+        <p>This restores the six sample cards and clears your filters. Saved changes on this device will be replaced.</p>
+        <div class="editor-actions">
+          <button type="button" autofocus class="secondary" (click)="resetConfirm.close()">Cancel</button>
+          <button type="button" (click)="resetDemo(); resetConfirm.close()">Reset board</button>
+        </div>
+      </div>
+    </dialog>
     <dialog #editor aria-labelledby="edit-heading" (close)="draft.set(null)">
       @if (draft(); as taskDraft) {
         <form (ngSubmit)="saveEditor(editor)">
           <h2 id="edit-heading">Edit task</h2>
-          <p>Changes apply to this demo session only.</p>
+          <p>Changes are saved in this browser when local storage is available.</p>
           <label for="editor-title">Task title
             <input id="editor-title" name="title" [ngModel]="taskDraft.title"
               (ngModelChange)="updateDraft({ title: $event })" required maxlength="100">
@@ -85,7 +97,7 @@
           </label>
           <div class="editor-actions">
             <button type="button" class="secondary" (click)="editor.close()">Cancel</button>
-            <button type="submit" [disabled]="!taskDraft.title.trim()">Save task</button>
+            <button type="submit" [disabled]="!taskDraft.title.trim() || taskDraft.title.trim().length > 100">Save task</button>
           </div>
         </form>
       }

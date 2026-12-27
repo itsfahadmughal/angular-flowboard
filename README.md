@@ -1,6 +1,6 @@
 # FlowBoard
 
-An Angular portfolio demo of a sprint board. Search and filter tasks, edit a card, and return to the same board view. All tasks, people, and dashboard figures are fictional. There is no backend, sign-in, or API key. Edits are kept in memory and reset on refresh.
+An Angular portfolio demo of a sprint board. Search and filter tasks, edit a card, and return to the same board view. All tasks, people, and dashboard figures are fictional. There is no backend, sign-in, or API key. This AI-assisted portfolio demonstration uses localStorage to retain sample cards and filters across reloads on the same browser and origin. It contains original demo code and synthetic data, not a client project.
 
 ![Filter Growth OS, edit a card, and return to the same filtered board](public/screenshots/filter-edit.gif)
 
@@ -10,12 +10,19 @@ An Angular portfolio demo of a sprint board. Search and filter tasks, edit a car
 2. Search for **analytics** and open **Create onboarding analytics**.
 3. Rename it to **Ship onboarding analytics**, change its status to **Review**, and save.
 4. The renamed card appears in **Review**. The project and search filters stay applied.
+5. Reload the page to see the updated card and preserved filters. Use **Reset demo** and confirm to restore the initial board.
 
 ## Implementation notes
 
 - Angular standalone component and Signals keep board filters, task data and the temporary edit draft separate.
 - A native modal dialog supports Escape and labelled form controls. Cancel discards the draft, and whitespace-only titles cannot be saved.
-- Playwright covers the saved card moving to the right column, both filters remaining in place, and cancelling an invalid edit.
+- Versioned storage validates card fields, unique IDs, statuses and priorities. Invalid saved cards or unsupported versions recover to the sample board; invalid filters reset independently while valid cards are retained.
+- A storage-status indicator explains when changes are saved or when browser storage is unavailable. Reset requires confirmation and only affects this app's storage key.
+- Playwright covers the card editing and cancellation workflows, reload persistence, moves, confirmed reset, stale/corrupt state recovery, invalid filters and denied storage.
+
+## Limitations
+
+This is a local-only demo: no server, database, authentication, synchronization, encryption, or multi-user concurrency handling. Private browsing, disabled storage, clearing site data, or switching browsers/origins can remove or prevent saved changes. The illustrative dashboard figures remain fictional. With multiple tabs, the most recent local write wins; changes are not synchronized live.
 
 ## Run locally
 
@@ -30,11 +37,12 @@ Open `http://localhost:4200`.
 
 ```sh
 npm run build
+npm run test:unit
 npx playwright install chromium
 npm run test:e2e
 ```
 
-GitHub Actions runs the production build and the Playwright suite on pushes and pull requests.
+GitHub Actions runs the production build, storage unit tests and the Playwright suite on pushes and pull requests.
 
 ## Publish the demo
 
