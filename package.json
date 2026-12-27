@@ -7,7 +7,8 @@
     "build": "ng build",
     "test": "playwright test",
     "test:e2e": "playwright test",
-    "test:unit": "node --experimental-strip-types --test tests/*.test.mjs"
+    "test:unit": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:bdd": "cucumber-js"
   },
   "dependencies": {
     "@angular/animations": "20.3.36",
@@ -26,6 +27,7 @@
     "@angular-devkit/build-angular": "20.3.43",
     "@angular/cli": "20.3.43",
     "@angular/compiler-cli": "20.3.36",
+    "@cucumber/cucumber": "12.7.0",
     "@playwright/test": "1.66.1",
     "typescript": "~5.8.2"
   }
