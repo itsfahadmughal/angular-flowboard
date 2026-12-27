@@ -2,9 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-type Status = 'Backlog' | 'In Progress' | 'Review' | 'Done';
-type Priority = 'Low' | 'Medium' | 'High';
-interface Task { id: number; title: string; project: string; assignee: string; status: Status; priority: Priority; }
+import { newWorkspace, readWorkspace, saveWorkspace, STATUSES, Status, Task } from './board-storage';
 
 @Component({
   selector: 'app-root',
@@ -14,17 +12,18 @@ interface Task { id: number; title: string; project: string; assignee: string; s
   styleUrl: './app.component.css'
 })
 export class AppComponent {
-  readonly columns: Status[] = ['Backlog', 'In Progress', 'Review', 'Done'];
-  readonly tasks = signal<Task[]>([
-    { id: 1, title: 'Create onboarding analytics', project: 'Growth OS', assignee: 'AM', status: 'Backlog', priority: 'High' },
-    { id: 2, title: 'Polish empty states', project: 'FlowBoard', assignee: 'SK', status: 'Backlog', priority: 'Medium' },
-    { id: 3, title: 'Build activity timeline', project: 'FlowBoard', assignee: 'TB', status: 'In Progress', priority: 'High' },
-    { id: 4, title: 'Improve keyboard navigation', project: 'Design System', assignee: 'AM', status: 'In Progress', priority: 'Medium' },
-    { id: 5, title: 'Review billing workflow', project: 'Growth OS', assignee: 'SK', status: 'Review', priority: 'High' },
-    { id: 6, title: 'Launch responsive dashboard', project: 'FlowBoard', assignee: 'TB', status: 'Done', priority: 'High' }
-  ]);
-  readonly query = signal('');
-  readonly project = signal('');
+  private readonly initial = readWorkspace();
+  readonly columns = STATUSES;
+  readonly tasks = signal(this.initial.workspace.tasks);
+  readonly query = signal(this.initial.workspace.query);
+  readonly project = signal(this.initial.workspace.project);
+  readonly storageStatus = signal(this.initial.status);
+  readonly storageMessage = computed(() => ({
+    ready: 'Changes are saved in this browser.',
+    saved: 'Saved on this device',
+    recovered: 'Previous saved data could not be fully restored. Your next change will save this board.',
+    unavailable: 'Browser storage is unavailable. Changes last only until reload.'
+  })[this.storageStatus()]);
   readonly projects = computed(() => [...new Set(this.tasks().map(task => task.project))].sort());
   readonly draft = signal<Pick<Task, 'id' | 'title' | 'status' | 'priority'> | null>(null);
   readonly announcement = signal('');
@@ -39,8 +38,21 @@ export class AppComponent {
   readonly completed = computed(() => this.tasks().filter(t => t.status === 'Done').length);
   readonly progress = computed(() => Math.round((this.completed() / this.tasks().length) * 100));
 
-  updateQuery(value: string): void { this.query.set(value); }
-  clearFilters(): void { this.query.set(''); this.project.set(''); }
+  private persist(): void {
+    this.storageStatus.set(saveWorkspace({ tasks: this.tasks(), query: this.query(), project: this.project() }));
+  }
+  updateQuery(value: string): void { this.query.set(value.slice(0, 200)); this.persist(); }
+  updateProject(value: string): void { this.project.set(value); this.persist(); }
+  clearFilters(): void { this.query.set(''); this.project.set(''); this.persist(); }
+
+  resetDemo(): void {
+    const workspace = newWorkspace();
+    this.tasks.set(workspace.tasks);
+    this.query.set(workspace.query);
+    this.project.set(workspace.project);
+    this.persist();
+    this.announcement.set('Demo board reset.');
+  }
 
   openEditor(task: Task, dialog: HTMLDialogElement): void {
     this.announcement.set('');
@@ -55,8 +67,9 @@ export class AppComponent {
   saveEditor(dialog: HTMLDialogElement): void {
     const draft = this.draft();
     const title = draft?.title.trim();
-    if (!draft || !title) return;
+    if (!draft || !title || title.length > 100) return;
     this.tasks.update(tasks => tasks.map(task => task.id === draft.id ? { ...task, ...draft, title } : task));
+    this.persist();
     dialog.close();
     this.announcement.set(`Saved ${title}.`);
   }
@@ -66,5 +79,7 @@ export class AppComponent {
     const next = this.columns[index + direction];
     if (!next) return;
     this.tasks.update(items => items.map(item => item.id === task.id ? { ...item, status: next } : item));
+    this.persist();
+    this.announcement.set(`Moved ${task.title} to ${next}.`);
   }
 }
