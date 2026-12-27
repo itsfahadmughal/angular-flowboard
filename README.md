@@ -48,4 +48,12 @@ GitHub Actions runs the production build, storage unit tests, Playwright suite a
 
 ## Publish the demo
 
-In repository **Settings → Pages**, choose **GitHub Actions** as the source. Then run **Deploy portfolio demo** from the **Actions** tab on `main`. The workflow builds with the project base path and deploys only the compiled site. The deployment run shows the published URL.
+In repository **Settings → Pages**, choose **GitHub Actions** as the source. Then run **Deploy portfolio demo** from the **Actions** tab on `main`. The workflow builds with the project base path, loads the compiled app in Chromium to verify it, and captures desktop and mobile screenshots before deploying only the compiled site. The deployment run shows the published URL.
+
+After a successful deployment:
+
+- [Live demo](https://itsfahadmughal.github.io/angular-flowboard/)
+- [Desktop screenshot](https://itsfahadmughal.github.io/angular-flowboard/screenshots/demo-desktop.png)
+- [Mobile screenshot](https://itsfahadmughal.github.io/angular-flowboard/screenshots/demo-mobile.png)
+
+The screenshots are also available as the `demo-screenshots` artifact of the deployment workflow.
