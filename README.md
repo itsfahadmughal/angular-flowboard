@@ -19,6 +19,7 @@ An Angular portfolio demo of a sprint board. Search and filter tasks, edit a car
 - Versioned storage validates card fields, unique IDs, statuses and priorities. Invalid saved cards or unsupported versions recover to the sample board; invalid filters reset independently while valid cards are retained.
 - A storage-status indicator explains when changes are saved or when browser storage is unavailable. Reset requires confirmation and only affects this app's storage key.
 - Playwright covers the card editing and cancellation workflows, reload persistence, moves, confirmed reset, stale/corrupt state recovery, invalid filters and denied storage.
+- Cucumber.js adds readable Gherkin acceptance scenarios for filtered edits, reload persistence, whitespace validation, cancellation and malformed storage recovery. The step definitions use Playwright to interact with a real Chromium browser and a fresh browser context for each scenario.
 
 ## Limitations
 
@@ -40,9 +41,10 @@ npm run build
 npm run test:unit
 npx playwright install chromium
 npm run test:e2e
+npm run test:bdd
 ```
 
-GitHub Actions runs the production build, storage unit tests and the Playwright suite on pushes and pull requests.
+GitHub Actions runs the production build, storage unit tests, Playwright suite and Cucumber browser scenarios on pushes and pull requests. The Cucumber suite starts its own Angular dev server on port 4300 and closes it after the run. Use `npm run test:bdd -- --dry-run` to validate Gherkin step binding without starting the app or browser; a dry run is not an end-to-end execution.
 
 ## Publish the demo
 
